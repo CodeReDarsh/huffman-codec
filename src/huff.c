@@ -47,6 +47,22 @@
 int validargs(int argc, char **argv) {
   global_options = 0u;
 
+  if (argc >= 2 && my_strcmp(*(argv + 1), "-h")) {
+    global_options |= 0x1u;
+  } else if (argc == 2) {
+    if (my_strcmp(*(argv + 1), "-d")) {
+      global_options |= 0xffff0004u;
+    } else if (my_strcmp(*(argv + 1), "-c")) {
+      global_options |= 0xffff0002u;
+    }
+  } else if (argc == 4 && (my_strcmp(*(argv + 1), "-c")) &&
+             my_strcmp(*(argv + 2), "-b") && valid_blocksize(*(argv + 3))) {
+    unsigned int blocksize = my_stoi((*(argv + 3))) - 1;
+    global_options |= ((blocksize << 16) | 0x2u);
+  } else {
+    global_options = 0u;
+  }
+
   debug("global_options: %x\n", (unsigned)global_options);
   return (global_options) ? 0 : -1;
 }
