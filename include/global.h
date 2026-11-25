@@ -1,0 +1,33 @@
+/*
+ * DO NOT MODIFY THE CONTENTS OF THIS FILE.
+ */
+#ifndef CONST_H
+#define CONST_H
+
+#include <stdio.h>
+
+#include "huff.h"
+
+#define USAGE(program_name, retcode)                                           \
+  do {                                                                         \
+    fprintf(stderr, "USAGE: %s %s\n", program_name,                            \
+            "[-h] [-c|-d] [-b BLOCKSIZE]\n"                                    \
+            "    -h       Help: displays this help menu.\n"                    \
+            "    -c       Compress: read raw data, output compressed data\n"   \
+            "    -d       Decompress: read compressed data, output raw data\n" \
+            "    -b       For compression, specify blocksize in bytes (range " \
+            "[1024, 65536])\n");                                               \
+    exit(retcode);                                                             \
+  } while (0)
+
+/* Options info, set by validargs. */
+int global_options;
+
+/* Functions to be implemented. */
+
+int compress();
+int decompress();
+
+int validargs(int argc, char **argv);
+
+#endif
