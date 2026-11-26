@@ -6,53 +6,28 @@
 #include <stdint.h>
 #include <stdlib.h>
 
-size_t my_strlen(const char *s) {
-  size_t len;
-  for (len = 0; *s != '\0'; len++, s++)
-    ;
-  return len + 1;
-}
-
-int my_stoi(const char *str) {
-  int num = 0;
-  bool neg = false;
-
-  if (*str == '-') {
-    neg = true;
-    str++;
-  }
-  for (int i = 0; *str != '\0'; str++, i++) {
-    num = num * 10 + (*str - '0');
-  }
-
-  return (neg) ? -num : num;
-}
-
 bool my_strcmp(const char *a, const char *b) {
   while (*a != '\0' && *b != '\0') {
-    if (*a != *b)
+    if (*a != *b) {
       return false;
+    }
     ++a, ++b;
   }
   return (*a == '\0' && *b == '\0');
 }
 
-bool isint(const char *str) {
-  if (*str == '\0' ||
-      (*(str + 1) == '\0' && (*str != '-' && (*str < '0' || *str > '9'))))
-    return false;
-  for (int i = 1; *(str + i) != '\0'; i++) {
-    if (*(str + i) < '0' || *(str + i) > '9')
-      return false;
-  }
-  return true;
-}
+int parse_blocksize(const char *arg) {
+  int num = 0;
+  for (int i = 0; *(arg + i) != '\0'; i++) {
+    if (*(arg + i) < '0' || *(arg + i) > '9') {
+      return -1;
+    }
 
-bool valid_blocksize(char *arg) {
-  if (!isint(arg))
-    return false;
-  int size = my_stoi(arg);
-  if (size < MIN_BLOCK_SIZE || size > MAX_BLOCK_SIZE)
-    return false;
-  return true;
+    num = num * 10 + (*(arg + 1) - '0');
+
+    if (num > MAX_BLOCK_SIZE) {
+      return -1;
+    }
+  }
+  return (num < MIN_BLOCK_SIZE) ? -1 : num - 1;
 }

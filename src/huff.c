@@ -56,10 +56,13 @@ int validargs(int argc, char **argv) {
     } else if (my_strcmp(*(argv + 1), "-c")) {
       global_options |= 0xffff0002u;
     }
-  } else if (argc == 4 && (my_strcmp(*(argv + 1), "-c")) &&
-             my_strcmp(*(argv + 2), "-b") && valid_blocksize(*(argv + 3))) {
-    unsigned int blocksize = my_stoi((*(argv + 3))) - 1;
-    global_options |= ((blocksize << 16) | 0x2u);
+  } else if (argc == 4 && (my_strcmp(*(argv + 1), "-c")) && my_strcmp(*(argv + 2), "-b")) {
+    int blocksize = parse_blocksize(*(argv + 3));
+    if (blocksize != -1) {
+      global_options |= ((blocksize << 16) | 0x2u);
+    } else {
+      global_options = 0u;
+    }
   } else {
     global_options = 0u;
   }
