@@ -17,13 +17,15 @@ bool my_strcmp(const char *a, const char *b) {
 }
 
 int parse_blocksize(const char *arg) {
+  debug("arg = %s", arg);
   int num = 0;
   for (int i = 0; *(arg + i) != '\0'; i++) {
     if (*(arg + i) < '0' || *(arg + i) > '9') {
       return -1;
     }
 
-    num = num * 10 + (*(arg + 1) - '0');
+    num = num * 10 + (*(arg + i) - '0');
+    debug("num = %d", num);
 
     if (num > MAX_BLOCK_SIZE) {
       return -1;
