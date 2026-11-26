@@ -4,6 +4,7 @@
 #include "debug.h"
 #include "global.h"
 #include "huff.h"
+#include "myhelpers.h"
 
 #ifdef _STRING_H
 #error "Do not #include <string.h>."
@@ -63,6 +64,5 @@ int validargs(int argc, char **argv) {
     global_options = 0u;
   }
 
-  debug("global_options: %x\n", (unsigned)global_options);
   return (global_options) ? 0 : -1;
 }

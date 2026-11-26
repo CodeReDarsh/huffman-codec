@@ -1,4 +1,5 @@
 #include "myhelpers.h"
+#include "debug.h"
 #include "huff.h"
 #include <stdbool.h>
 #include <stddef.h>
@@ -47,11 +48,11 @@ bool isint(const char *str) {
   return true;
 }
 
-bool valid_blocksize(const char *arg) {
-  if (isint(arg)) {
-    int size = my_stoi(arg);
-    if (size < MIN_BLOCK_SIZE || size > MAX_BLOCK_SIZE)
-      return false;
-  }
+bool valid_blocksize(char *arg) {
+  if (!isint(arg))
+    return false;
+  int size = my_stoi(arg);
+  if (size < MIN_BLOCK_SIZE || size > MAX_BLOCK_SIZE)
+    return false;
   return true;
 }
