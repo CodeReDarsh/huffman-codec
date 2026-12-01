@@ -31,3 +31,16 @@ int parse_blocksize(const char *arg) {
   }
   return (num < MIN_BLOCK_SIZE) ? -1 : num - 1;
 }
+
+void reset_node_for_symbol() {
+  for (size_t i = 0; i < MAX_SYMBOLS; i++) {
+    *(node_for_symbol + i) = NULL;
+  }
+}
+
+void create_leaf(unsigned short byte) {
+  NODE *leaf = nodes + num_nodes;
+  *leaf = (NODE){.symbol = byte, .weight = 0};
+  *(node_for_symbol + byte) = leaf;
+  num_nodes++;
+}

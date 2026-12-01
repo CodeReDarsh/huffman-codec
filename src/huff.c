@@ -30,6 +30,59 @@
  */
 
 /**
+ * @brief Reads one block of data from standard input and emits corresponding
+ * compressed data to standard output.
+ * @details This function reads raw binary data bytes from the standard input
+ * until the specified block size has been read or until EOF is reached.
+ * It then applies a data compression algorithm to the block and outputs the
+ * compressed block to the standard output.  The block size parameter is
+ * obtained from the global_options variable.
+ *
+ * @return 0 if compression completes without error, -1 if an error occurs.
+ */
+int compress_block() {
+  reset_node_for_symbol();
+  unsigned int blocksize = (global_options >> 16) + 1u;
+  num_nodes = 0;  // Holds number of leaves for now.
+
+  // Read bytes into current_block and create histogram.
+  for (int i = 0; i < blocksize; i++) {
+    short byte = fgetc(stdin);
+
+    // Success if empty, or break if block reached. fail otherwise.
+    if (byte == EOF) {
+      if (ferror(stdin)) {
+        error("stdin byte read failed, i = %d\n", i);
+        return -1;
+      } else if (num_nodes == 0) {
+        // Empty block
+        return 0;
+      }
+      break;
+    }
+
+    byte = (unsigned char)byte;
+    *(current_block + i) = byte;
+
+    // Create leaf for byte if it doesn't exist.
+    if (*(node_for_symbol + byte) == NULL) {
+      create_leaf(byte);
+    }
+    // Update weight.
+    ++(*(node_for_symbol + byte))->weight;
+  }
+  // For non-empty blocks add END symbol.
+  create_leaf(0xffu);
+
+  // TODO:Heapify histogram.
+  // TODO:Buid huffman tree in place.
+  // TODO:
+
+
+  return 0;
+}
+
+/**
  * @brief Validates command line arguments passed to the program.
  * @details This function will validate all the arguments passed to the
  * program, returning 0 if validation succeeds and -1 if validation fails.
@@ -59,7 +112,7 @@ int validargs(int argc, char **argv) {
   } else if (argc == 4 && (my_strcmp(*(argv + 1), "-c")) && my_strcmp(*(argv + 2), "-b")) {
     int blocksize = parse_blocksize(*(argv + 3));
     if (blocksize != -1) {
-      global_options |= ((blocksize << 16) | 0x2u);
+      global_options |= (((unsigned)blocksize << 16) | 0x2u);
     } else {
       global_options = 0u;
     }
