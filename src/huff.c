@@ -31,6 +31,35 @@
  */
 
 /**
+ * @brief Emits a description of the Huffman tree used to compress the current
+ * block.
+ * @details This function emits, to the standard output, a description of the
+ * Huffman tree used to compress the current block.  Refer to the assignment
+ * handout for a detailed specification of the format of this description.
+ */
+void emit_huffman_tree() {
+  // To be implemented.
+  abort();
+}
+
+/**
+ * @brief Reads a description of a Huffman tree and reconstructs the tree from
+ * the description.
+ * @details  This function reads, from the standard input, the description of a
+ * Huffman tree in the format produced by emit_huffman_tree(), and it
+ * reconstructs the tree from the description.  Refer to the assignment handout
+ * for a specification of the format for this description, and a discussion of
+ * how the tree can be reconstructed from it.
+ *
+ * @return 0 if the tree is read and reconstructed without error, 1 if EOF is
+ * encountered at the start of a block, otherwise -1 if an error occurs.
+ */
+int read_huffman_tree() {
+  // To be implemented.
+  abort();
+}
+
+/**
  * @brief Reads one block of data from standard input and emits corresponding
  * compressed data to standard output.
  * @details This function reads raw binary data bytes from the standard input
@@ -63,6 +92,53 @@ int compress_block() {
   build_huffman_tree();
 
   return 0;
+}
+
+/**
+ * @brief Reads one block of compressed data from standard input and writes
+ * the corresponding uncompressed data to standard output.
+ * @details This function reads one block of compressed data from the standard
+ * input, it decompresses the block, and it outputs the uncompressed data to
+ * the standard output.  The input data blocks are assumed to be in the format
+ * produced by compress().  If EOF is encountered before a complete block has
+ * been read, it is an error.
+ *
+ * @return 0 if decompression completes without error, -1 if an error occurs.
+ */
+int decompress_block() {
+  // To be implemented.
+  abort();
+}
+
+/**
+ * @brief Reads raw data from standard input, writes compressed data to
+ * standard output.
+ * @details This function reads raw binary data bytes from the standard input in
+ * blocks of up to a specified maximum number of bytes or until EOF is reached,
+ * it applies a data compression algorithm to each block, and it outputs the
+ * compressed blocks to standard output.  The block size parameter is obtained
+ * from the global_options variable.
+ *
+ * @return 0 if compression completes without error, -1 if an error occurs.
+ */
+int compress() {
+  // To be implemented.
+  abort();
+}
+
+/**
+ * @brief Reads compressed data from standard input, writes uncompressed
+ * data to standard output.
+ * @details This function reads blocks of compressed data from the standard
+ * input until EOF is reached, it decompresses each block, and it outputs
+ * the uncompressed data to the standard output.  The input data blocks
+ * are assumed to be in the format produced by compress().
+ *
+ * @return 0 if decompression completes without error, -1 if an error occurs.
+ */
+int decompress() {
+  // To be implemented.
+  abort();
 }
 
 /**

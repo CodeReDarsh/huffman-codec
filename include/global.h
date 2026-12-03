@@ -25,6 +25,10 @@ int global_options;
 
 /* Functions to be implemented. */
 
+void emit_huffman_tree();
+int read_huffman_tree();
+int compress_block();
+int decompress_block();
 int compress();
 int decompress();
 
