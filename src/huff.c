@@ -3,6 +3,7 @@
 
 #include "debug.h"
 #include "global.h"
+#include "heap.h"
 #include "huff.h"
 #include "myhelpers.h"
 
@@ -42,42 +43,24 @@
  */
 int compress_block() {
   reset_node_for_symbol();
-  unsigned int blocksize = (global_options >> 16) + 1u;
-  num_nodes = 0;  // Holds number of leaves for now.
+  int ret = buffer_and_build_histogram();
 
-  // Read bytes into current_block and create histogram.
-  for (int i = 0; i < blocksize; i++) {
-    short byte = fgetc(stdin);
-
-    // Success if empty, or break if block reached. fail otherwise.
-    if (byte == EOF) {
-      if (ferror(stdin)) {
-        error("stdin byte read failed, i = %d\n", i);
-        return -1;
-      } else if (num_nodes == 0) {
-        // Empty block
-        return 0;
-      }
-      break;
-    }
-
-    byte = (unsigned char)byte;
-    *(current_block + i) = byte;
-
-    // Create leaf for byte if it doesn't exist.
-    if (*(node_for_symbol + byte) == NULL) {
-      create_leaf(byte);
-    }
-    // Update weight.
-    ++(*(node_for_symbol + byte))->weight;
+  if (ret == -1) {
+    return -1;
+  } else if (ret == -2) {
+    return 0;
   }
-  // For non-empty blocks add END symbol.
-  create_leaf(0xffu);
 
-  // TODO:Heapify histogram.
-  // TODO:Buid huffman tree in place.
-  // TODO:
+  // Heapify histogram.
+  heap_size = num_nodes; // Number of leaves/nodes in the heap
+  build_min_heap();
 
+  // num_nodes now holds the actual number of nodes the huffman tree should have.
+  num_nodes = 2 * num_nodes - 1;
+  tail = num_nodes - 1;
+
+  // Buid huffman tree in place.
+  build_huffman_tree();
 
   return 0;
 }
