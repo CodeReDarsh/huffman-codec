@@ -32,8 +32,7 @@ void swap_nodes(NODE *a, NODE *b) {
 
 NODE extract_min() {
   NODE min = *nodes;
-  *(nodes) = *(nodes + heap_size - 1);
-  heap_size--;
+  *(nodes) = *(nodes + heap_size-- - 1);
   min_heapify(0);
   return min;
 }
@@ -44,6 +43,5 @@ void insert(NODE *left, NODE *right, int weight) {
       .right = right,
       .weight = weight,
   };
-  heap_size++;
-  min_heapify(heap_size - 1);
+  min_heapify(++heap_size - 1);
 }

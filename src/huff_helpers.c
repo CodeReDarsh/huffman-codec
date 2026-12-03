@@ -1,4 +1,6 @@
 #include "huff_helpers.h"
+#include "heap.h"
+#include "huff.h"
 
 bool my_strcmp(const char *a, const char *b) {
   while (*a != '\0' && *b != '\0') {
@@ -73,6 +75,29 @@ int buffer_and_build_histogram() {
   return 0;
 }
 
+NODE *place_huffman_tree_node() {
+  NODE *placed = (nodes + tail--);
+  *placed = extract_min();
+
+  // Update a parent node's childrens' parent pointers.
+  if (placed->left != NULL) {
+    placed->left->parent = placed;
+  }
+  if (placed->right != NULL) {
+    placed->right->parent = placed;
+  }
+
+  // Update pointer to huffman tree leaf node in node_for_symbol.
+  if (placed->left == NULL && placed->right == NULL) {
+    *(node_for_symbol + placed->symbol) = placed;
+  }
+  return placed;
+}
+
 void build_huffman_tree() {
-   
+  while (heap_size > 1) {
+    NODE *node1 = place_huffman_tree_node();
+    NODE *node2 = place_huffman_tree_node();
+    insert(node1, node2, node1->weight + node2->weight);
+  }
 }

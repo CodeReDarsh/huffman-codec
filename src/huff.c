@@ -72,6 +72,7 @@ int read_huffman_tree() {
  */
 int compress_block() {
   reset_node_for_symbol();
+  // Write bytes into temporary buffer and build histogram.
   int ret = buffer_and_build_histogram();
 
   if (ret == -1) {

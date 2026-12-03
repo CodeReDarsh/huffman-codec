@@ -13,6 +13,7 @@ void reset_node_for_symbol();
 void create_leaf(unsigned short byte);
 int buffer_and_build_histogram();
 void build_huffman_tree();
+NODE *place_huffman_tree_node();
 
 int tail;
 
