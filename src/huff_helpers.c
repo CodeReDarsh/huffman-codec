@@ -1,0 +1,78 @@
+#include "huff_helpers.h"
+
+bool my_strcmp(const char *a, const char *b) {
+  while (*a != '\0' && *b != '\0') {
+    if (*a != *b) {
+      return false;
+    }
+    ++a, ++b;
+  }
+  return (*a == '\0' && *b == '\0');
+}
+
+int parse_blocksize(const char *arg) {
+  int num = 0;
+  for (int i = 0; *(arg + i) != '\0'; i++) {
+    if (*(arg + i) < '0' || *(arg + i) > '9') {
+      return -1;
+    }
+
+    num = num * 10 + (*(arg + i) - '0');
+
+    if (num > MAX_BLOCK_SIZE) {
+      return -1;
+    }
+  }
+  return (num < MIN_BLOCK_SIZE) ? -1 : num - 1;
+}
+
+void reset_node_for_symbol() {
+  for (unsigned int i = 0; i < MAX_SYMBOLS; i++) {
+    *(node_for_symbol + i) = NULL;
+  }
+}
+
+void create_leaf(unsigned short byte) {
+  NODE *leaf = nodes + num_nodes;
+  *leaf = (NODE){.symbol = byte, .weight = 0};
+  *(node_for_symbol + byte) = leaf;
+  num_nodes++;
+}
+
+int buffer_and_build_histogram() {
+  unsigned int blocksize = (global_options >> 16) + 1u;
+  num_nodes = 0; // Temporarily holds number of leaves.
+  // Read bytes into current_block and create histogram.
+  for (int i = 0; i < blocksize; i++) {
+    short byte = fgetc(stdin);
+
+    // Success if empty, or break if block reached. fail otherwise.
+    if (byte == EOF) {
+      if (ferror(stdin)) {
+        error("stdin byte read failed, i = %d\n", i);
+        return -1;
+      } else if (num_nodes == 0) {
+        // Empty block
+        return -2;
+      }
+      break;
+    }
+
+    byte = (unsigned char)byte;
+    *(current_block + i) = byte;
+
+    // Create leaf for byte if it doesn't exist.
+    if (*(node_for_symbol + byte) == NULL) {
+      create_leaf(byte);
+    }
+    // Update weight.
+    ++(*(node_for_symbol + byte))->weight;
+  }
+  // For non-empty blocks add END symbol.
+  create_leaf(0xffu);
+  return 0;
+}
+
+void build_huffman_tree() {
+   
+}

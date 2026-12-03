@@ -5,7 +5,7 @@
 #include "global.h"
 #include "heap.h"
 #include "huff.h"
-#include "myhelpers.h"
+#include "huff_helpers.h"
 
 #ifdef _STRING_H
 #error "Do not #include <string.h>."
