@@ -53,7 +53,6 @@ void emit_huffman_tree() {
 
   // Write leaves in post-order.
   buffer = 0, bit_count = 0;
-  // TODO:
   encode_leaves_postorder(nodes);
 }
 

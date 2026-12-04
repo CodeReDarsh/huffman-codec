@@ -121,3 +121,20 @@ void encode_tree_postorder(NODE *root, unsigned char *buffer, unsigned char *bit
   encode_tree_postorder(root->right, buffer, bit_count);
   add_bit(1, buffer, bit_count);
 }
+
+void encode_leaves_postorder(NODE *root) {
+  if (root->left == NULL && root->right == NULL) {
+    if (root->symbol == 256u) {
+      fputc(0xffu, stdout);
+      fputc(0x0u, stdout);
+    } else if (root->symbol == 0xffu) {
+      fputc(0xffu, stdout);
+      fputc(0xffu, stdout);
+    } else {
+      fputc(root->symbol, stdout);
+    }
+    return;
+  }
+  encode_leaves_postorder(root->left);
+  encode_leaves_postorder(root->right);
+}

@@ -10,7 +10,7 @@
  * represents a symbol, and in addition there is a special symbol used
  * to signal the end of a data block.
  */
-#define MAX_SYMBOLS (256+1)
+#define MAX_SYMBOLS (256 + 1)
 
 /*
  * Data to be compressed will be read in "blocks" that consist of a fixed
@@ -40,11 +40,11 @@ unsigned char current_block[MAX_BLOCK_SIZE];
  * queue used during its construction.
  */
 typedef struct node {
-    struct node *left;      // Pointer to left child
-    struct node *right;     // Pointer to right child
-    struct node *parent;    // Pointer to parent
-    int weight;             // Weight (priority) of node
-    short symbol;           // Symbol at leaf node
+  struct node *left;   // Pointer to left child
+  struct node *right;  // Pointer to right child
+  struct node *parent; // Pointer to parent
+  int weight;          // Weight (priority) of node
+  short symbol;        // Symbol at leaf node
 } NODE;
 
 /*
@@ -54,7 +54,7 @@ typedef struct node {
  * 2*N-1 nodes, we will never need more than 2*MAX_SYMBOLS-1 nodes
  * for the tree.
  */
-NODE nodes[2*MAX_SYMBOLS - 1];
+NODE nodes[2 * MAX_SYMBOLS - 1];
 
 /*
  * Number of nodes that are actually in the current Huffman tree.
