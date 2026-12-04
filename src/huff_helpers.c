@@ -1,6 +1,7 @@
 #include "huff_helpers.h"
 #include "heap.h"
 #include "huff.h"
+#include <stdio.h>
 
 bool my_strcmp(const char *a, const char *b) {
   while (*a != '\0' && *b != '\0') {
