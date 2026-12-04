@@ -79,20 +79,21 @@ int read_huffman_tree() {
  * @details This function reads raw binary data bytes from the standard input
  * until the specified block size has been read or until EOF is reached.
  * It then applies a data compression algorithm to the block and outputs the
- * compressed block to the standard output.  The block size parameter is
- * obtained from the global_options variable.
+ * compressed block to the standard output. The block size parameter is obtained from the
+ * global_options variable.
  *
  * @return 0 if compression completes without error, -1 if an error occurs.
  */
 int compress_block() {
   reset_node_for_symbol();
-  // Write bytes into temporary buffer and build histogram.
-  int ret = buffer_and_build_histogram();
 
-  if (ret == -1) {
-    return -1;
-  } else if (ret == -2) {
-    return 0;
+  // Write bytes into temporary buffer and build histogram.
+  int byte_count = buffer_and_build_histogram();
+
+  // Return -1 if building the histogram failed or 0 without encoding anything if it was an empty
+  // block.
+  if (byte_count < 1) {
+    return byte_count;
   }
 
   // Heapify histogram.
@@ -103,11 +104,10 @@ int compress_block() {
   num_nodes = 2 * num_nodes - 1;
   tail = num_nodes - 1;
 
-  // Buid huffman tree in place.
   build_huffman_tree();
-
-  // Write tree description to output buffer
   emit_huffman_tree();
+  encode_payload(byte_count);
+
   return 0;
 }
 
@@ -139,8 +139,13 @@ int decompress_block() {
  * @return 0 if compression completes without error, -1 if an error occurs.
  */
 int compress() {
-  // To be implemented.
-  abort();
+  do {
+    if (compress_block() == -1) {
+      return -1;
+    }
+  } while (!feof(stdin));
+
+  return (fflush(stdout) == EOF) ? -1 : 0;
 }
 
 /**

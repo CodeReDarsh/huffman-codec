@@ -16,6 +16,8 @@ NODE *place_huffman_tree_node();
 void encode_tree_postorder(NODE *root, unsigned char *buffer, unsigned char *bit_count);
 void encode_leaves_postorder(NODE *root);
 void add_bit(unsigned char bit, unsigned char *buffer, unsigned char *bit_count);
+void encode_payload(int byte_count);
+void write_huffman_code(short symbol, unsigned char *buffer, unsigned char *bit_count);
 
 int tail;
 

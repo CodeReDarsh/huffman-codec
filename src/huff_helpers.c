@@ -43,10 +43,11 @@ void create_leaf(unsigned short byte) {
 }
 
 int buffer_and_build_histogram() {
-  unsigned int blocksize = (global_options >> 16) + 1u;
   num_nodes = 0; // Temporarily holds number of leaves.
+  unsigned int i, blocksize = (global_options >> 16) + 1u;
+
   // Read bytes into current_block and create histogram.
-  for (int i = 0; i < blocksize; i++) {
+  for (i = 0; i < blocksize; i++) {
     short byte = fgetc(stdin);
 
     // Success if empty, or break if block reached. fail otherwise.
@@ -56,7 +57,7 @@ int buffer_and_build_histogram() {
         return -1;
       } else if (num_nodes == 0) {
         // Empty block
-        return -2;
+        return 0;
       }
       break;
     }
@@ -73,7 +74,7 @@ int buffer_and_build_histogram() {
   }
   // For non-empty blocks add END symbol.
   create_leaf(256u);
-  return 0;
+  return i;
 }
 
 NODE *place_huffman_tree_node() {
@@ -131,4 +132,40 @@ void encode_leaves_postorder(NODE *root) {
   }
   encode_leaves_postorder(root->left);
   encode_leaves_postorder(root->right);
+}
+
+void write_huffman_code(short symbol, unsigned char *buffer, unsigned char *bit_count) {
+  NODE *node = *(node_for_symbol + symbol);
+
+  // Set weights of internal nodes with bits of huffman code for symbol.
+  while (node->parent != NULL) {
+    if (node->parent->left == node) {
+      node->parent->weight = 0;
+    } else {
+      node->parent->weight = 1;
+    }
+    node = node->parent;
+  }
+
+  // Trace from root to symbol and write huffman code bits to stdout.
+  while (node->left != NULL && node->right != NULL) {
+    add_bit((unsigned char)(node->weight), buffer, bit_count);
+    if (node->weight == 0) {
+      node = node->left;
+    } else {
+      node = node->right;
+    }
+  }
+}
+
+void encode_payload(int byte_count) {
+  unsigned char buffer = 0, bit_count = 0;
+  for (int i = 0; i < byte_count; i++) {
+    write_huffman_code((nodes + i)->symbol, &buffer, &bit_count);
+  }
+
+  // Write remaining byte with padding, if needed.
+  if (bit_count != 0) {
+    fputc(buffer << (8 - bit_count), stdout);
+  }
 }
