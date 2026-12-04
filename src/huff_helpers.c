@@ -105,8 +105,7 @@ void build_huffman_tree() {
 
 void add_bit(unsigned char bit, unsigned char *buffer, unsigned char *bit_count) {
   *(buffer) = (*buffer << 1) | bit;
-  (*bit_count)++;
-  if (*bit_count == 8) {
+  if (++(*bit_count) == 8) {
     fputc(*buffer, stdout);
     *bit_count = 0;
   }
@@ -124,15 +123,10 @@ void encode_tree_postorder(NODE *root, unsigned char *buffer, unsigned char *bit
 
 void encode_leaves_postorder(NODE *root) {
   if (root->left == NULL && root->right == NULL) {
-    if (root->symbol == 256u) {
-      fputc(0xffu, stdout);
-      fputc(0x0u, stdout);
-    } else if (root->symbol == 0xffu) {
-      fputc(0xffu, stdout);
-      fputc(0xffu, stdout);
-    } else {
-      fputc(root->symbol, stdout);
+    if (root->symbol >= 0xff) {
+      fputc(0xff, stdout);
     }
+    fputc(root->symbol & 0xff, stdout);
     return;
   }
   encode_leaves_postorder(root->left);
