@@ -72,7 +72,7 @@ int buffer_and_build_histogram() {
     ++(*(node_for_symbol + byte))->weight;
   }
   // For non-empty blocks add END symbol.
-  create_leaf(0xffu);
+  create_leaf(256u);
   return 0;
 }
 
@@ -101,4 +101,23 @@ void build_huffman_tree() {
     NODE *node2 = place_huffman_tree_node();
     insert(node1, node2, node1->weight + node2->weight);
   }
+}
+
+void add_bit(unsigned char bit, unsigned char *buffer, unsigned char *bit_count) {
+  if (*bit_count == 8) {
+    fputc(*buffer, stdout);
+    *bit_count = 0;
+  }
+  *(buffer) = (*buffer << 1) | bit;
+  (*bit_count)++;
+}
+
+void encode_tree_postorder(NODE *root, unsigned char *buffer, unsigned char *bit_count) {
+  if (root->left == NULL && root->right == NULL) {
+    add_bit(0, buffer, bit_count);
+    return;
+  }
+  encode_tree_postorder(root->left, buffer, bit_count);
+  encode_tree_postorder(root->right, buffer, bit_count);
+  add_bit(1, buffer, bit_count);
 }

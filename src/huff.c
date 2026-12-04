@@ -38,8 +38,23 @@
  * handout for a detailed specification of the format of this description.
  */
 void emit_huffman_tree() {
-  // To be implemented.
-  abort();
+  // Write the number of nodes in big endian order to stdout.
+  fputc((num_nodes >> 8), stdout);
+  fputc(num_nodes, stdout);
+
+  // Write the encoded post-order traversal of the tree.
+  unsigned char buffer = 0, bit_count = 0;
+  encode_tree_postorder(nodes, &buffer, &bit_count);
+
+  // Write remaining byte with padding, if needed.
+  if (bit_count != 0) {
+    fputc(buffer << (8 - bit_count), stdout);
+  }
+
+  // Write leaves in post-order.
+  buffer = 0, bit_count = 0;
+  // TODO:
+  encode_leaves_postorder(nodes);
 }
 
 /**
@@ -92,6 +107,8 @@ int compress_block() {
   // Buid huffman tree in place.
   build_huffman_tree();
 
+  // Write tree description to output buffer
+  emit_huffman_tree();
   return 0;
 }
 
