@@ -1,4 +1,5 @@
 #include "huff_helpers.h"
+#include "debug.h"
 #include "heap.h"
 #include "huff.h"
 #include <stdio.h>
@@ -44,7 +45,7 @@ void create_leaf(unsigned short byte) {
 
 int buffer_and_build_histogram() {
   num_nodes = 0; // Temporarily holds number of leaves.
-  unsigned int i, blocksize = (global_options >> 16) + 1u;
+  unsigned int i, blocksize = ((unsigned int)global_options >> 16) + 1u;
 
   // Read bytes into current_block and create histogram.
   for (i = 0; i < blocksize; i++) {
@@ -161,7 +162,7 @@ void write_huffman_code(short symbol, unsigned char *buffer, unsigned char *bit_
 void encode_payload(int byte_count) {
   unsigned char buffer = 0, bit_count = 0;
   for (int i = 0; i < byte_count; i++) {
-    write_huffman_code((nodes + i)->symbol, &buffer, &bit_count);
+    write_huffman_code(*(current_block + i), &buffer, &bit_count);
   }
 
   // Write remaining byte with padding, if needed.

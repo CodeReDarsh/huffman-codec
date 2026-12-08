@@ -23,6 +23,7 @@ CFLAGS := -Wall -Werror -Wno-unused-variable -Wno-unused-function -MMD -fcommon
 COLORF := -DCOLOR
 DFLAGS := -g -DDEBUG -DCOLOR
 PRINT_STAMENTS := -DERROR -DSUCCESS -DWARN -DINFO
+UBSAN_FLAGS := -fsanitize=address,undefined -fno-sanitize-recover=all
 
 STD := -std=gnu11
 TEST_LIB := -lcriterion
@@ -34,7 +35,7 @@ CFLAGS += $(STD)
 
 all: setup $(BIND)/$(EXEC) $(BIND)/$(TEST_EXEC)
 
-debug: CFLAGS += $(DFLAGS) $(PRINT_STAMENTS) $(COLORF)
+debug: CFLAGS += $(DFLAGS) $(PRINT_STAMENTS) $(COLORF) $(UBSAN_FLAGS)
 debug: all
 
 setup: $(BIND) $(BLDD)
@@ -44,7 +45,7 @@ $(BLDD):
 	mkdir -p $(BLDD)
 
 $(BIND)/$(EXEC): $(MAIN) $(ALL_FUNCF)
-	$(CC) $(MAIN) $(ALL_FUNCF) -o $@ $(LIBS)
+	$(CC) $(CFLAGS) $(MAIN) $(ALL_FUNCF) -o $@ $(LIBS)
 
 $(BIND)/$(TEST_EXEC): $(ALL_FUNCF) $(TEST_SRCF)
 	$(CC) $(CFLAGS) $(INC) $(ALL_FUNCF) $(TEST_SRCF) $(TEST_OBJF) $(TEST_LIB) $(LIBS) -o $@
