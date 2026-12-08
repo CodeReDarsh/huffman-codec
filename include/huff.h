@@ -10,7 +10,7 @@
  * represents a symbol, and in addition there is a special symbol used
  * to signal the end of a data block.
  */
-#define MAX_SYMBOLS (256 + 1)
+#define MAX_SYMBOLS (256u + 1u)
 
 /*
  * Data to be compressed will be read in "blocks" that consist of a fixed
@@ -23,12 +23,12 @@
 /*
  * The smallest block size that may be specified by the user.
  */
-#define MIN_BLOCK_SIZE (1024)
+#define MIN_BLOCK_SIZE (1024u)
 
 /*
  * The largest block size that may be specified by the user.
  */
-#define MAX_BLOCK_SIZE (65536)
+#define MAX_BLOCK_SIZE (65536u)
 
 /*
  * Buffer to hold the block currently being compressed.
