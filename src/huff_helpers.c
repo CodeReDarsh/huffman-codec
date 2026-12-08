@@ -103,6 +103,10 @@ void build_huffman_tree() {
     NODE *node2 = place_huffman_tree_node();
     insert(node1, node2, node1->weight + node2->weight);
   }
+
+  // Adding the root node from the heap (by now its the only node in the heap) to its permanent spot
+  // as the root of the huffman tree.
+  place_huffman_tree_node();
 }
 
 void add_bit(unsigned char bit, unsigned char *buffer, unsigned char *bit_count) {
@@ -161,9 +165,14 @@ void write_huffman_code(short symbol, unsigned char *buffer, unsigned char *bit_
 
 void encode_payload(int byte_count) {
   unsigned char buffer = 0, bit_count = 0;
+
+  // Encode all data from current_block.
   for (int i = 0; i < byte_count; i++) {
     write_huffman_code(*(current_block + i), &buffer, &bit_count);
   }
+
+  // Add END byte to coding.
+  write_huffman_code(256u, &buffer, &bit_count);
 
   // Write remaining byte with padding, if needed.
   if (bit_count != 0) {
