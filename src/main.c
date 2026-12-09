@@ -24,6 +24,8 @@ int main(int argc, char **argv) {
   if (global_options & 1)
     USAGE(*argv, EXIT_SUCCESS);
 
+  decompress_block();
+
   return EXIT_SUCCESS;
 }
 

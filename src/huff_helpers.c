@@ -179,3 +179,44 @@ void encode_payload(int byte_count) {
     fputc(buffer << (8 - bit_count), stdout);
   }
 }
+
+char read_byte() {
+  char byte = fgetc(stdin);
+  debug("byte actually read as: 0x%x", byte);
+  if (byte == EOF) {
+    if (ferror(stdin)) {
+      error("stdin byte read failed");
+      return -1;
+    } else {
+      // Empty block or EOF encountered at start of block.
+      if (byte == EOF) {
+        debug("EOF reached.");
+      }
+      return 1;
+    }
+  }
+  return byte;
+}
+
+int read_node_count() {
+  short high_byte = read_byte();
+
+  // If EOF encountered or an error occurs while reading the tree, return 1 or -1 (1 is valid
+  // because tree size can never be less than 3).
+  debug("high_byte: %hd", high_byte);
+  if (high_byte <= 1) {
+    return high_byte;
+  }
+
+  char low_byte = read_byte();
+  if (low_byte <= 1) {
+    return -1; // At this point any EOF or read error makes reading the huffman tree fail.
+  }
+
+  // If no EOF or read error occurs return the node_count if its greater than or equal to 3.
+  high_byte = (((unsigned)high_byte << 8) | low_byte);
+  return (high_byte < 3 || high_byte > 513)
+             ? -1
+             : high_byte; // a valid tree has between 3 to 516 possible nodes because we can encode
+                          // only 257 possible symbols.
+}

@@ -69,8 +69,19 @@ void emit_huffman_tree() {
  * encountered at the start of a block, otherwise -1 if an error occurs.
  */
 int read_huffman_tree() {
-  // To be implemented.
-  abort();
+  // Read the number of nodes in the tree.
+  num_nodes = read_node_count(); // Returns -1 if num_nodes < 3 or the appropriate error code.
+  if (num_nodes <= 1) {
+    return num_nodes;
+  }
+
+  // Read the huffman tree order.
+  unsigned short num_leaves = (num_nodes + 1u) / 2u;
+  for (int i = (num_nodes % 8 == 0) ? num_nodes / 8 : num_nodes / 8 + 1; i > 0; i--) {
+    short byte = 
+  }
+
+  return 0;
 }
 
 /**
@@ -124,7 +135,9 @@ int compress_block() {
  */
 int decompress_block() {
   // To be implemented.
-  abort();
+  // abort();
+  read_huffman_tree();
+  return -1;
 }
 
 /**
@@ -160,7 +173,9 @@ int compress() {
  */
 int decompress() {
   // To be implemented.
-  abort();
+  // abort();
+  decompress_block();
+  return -1;
 }
 
 /**
