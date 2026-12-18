@@ -180,22 +180,17 @@ void encode_payload(int byte_count) {
   }
 }
 
-char read_byte() {
-  char byte = fgetc(stdin);
-  debug("byte actually read as: 0x%x", byte);
-  if (byte == EOF) {
-    if (ferror(stdin)) {
-      error("stdin byte read failed");
-      return -1;
-    } else {
-      // Empty block or EOF encountered at start of block.
-      if (byte == EOF) {
-        debug("EOF reached.");
-      }
-      return 1;
-    }
+int set_node_count() {
+  int high_byte = fgetc(stdin);
+  if (high_byte == EOF) {
+    return ferror(stdin) ? -1 : 1;
   }
-  return byte;
+  int low_byte = fgetc(stdin);
+  if (low_byte == EOF || ferror(stdin)) {
+    return -1;
+  }
+  high_byte = (high_byte << 8) | low_byte;
+  return (high_byte >= 3 && high_byte <= 513 && high_byte % 2 != 0) ? high_byte : -1;
 }
 
 int read_node_count() {

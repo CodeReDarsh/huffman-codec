@@ -70,7 +70,7 @@ void emit_huffman_tree() {
  */
 int read_huffman_tree() {
   // Read the number of nodes in the tree.
-  num_nodes = read_node_count(); // Returns -1 if num_nodes < 3 or the appropriate error code.
+  num_nodes = set_node_count(); // Returns -1 if num_nodes < 3 or the appropriate error code.
   if (num_nodes <= 1) {
     return num_nodes;
   }
