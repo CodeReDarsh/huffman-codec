@@ -75,10 +75,14 @@ int read_huffman_tree() {
     return num_nodes;
   }
 
-  // Read the huffman tree order.
-  unsigned short num_leaves = (num_nodes + 1u) / 2u;
-  for (int i = (num_nodes % 8 == 0) ? num_nodes / 8 : num_nodes / 8 + 1; i > 0; i--) {
-    short byte = 
+  // Build tree structure from description.
+  if (construct_tree_structure()) {
+    return -1;
+  }
+
+  // Traverse tree and assign leaf node symbols and pointers.
+  if (finalize_huffman_tree(nodes)) {
+    return -1;
   }
 
   return 0;

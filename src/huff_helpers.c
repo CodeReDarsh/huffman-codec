@@ -78,9 +78,9 @@ int buffer_and_build_histogram() {
   return i;
 }
 
-NODE *place_huffman_tree_node() {
+NODE *place_huffman_tree_node(NODE (*callback)(void)) {
   NODE *placed = (nodes + tail--);
-  *placed = extract_min();
+  *placed = callback();
 
   // Update a parent node's childrens' parent pointers.
   if (placed->left != NULL) {
@@ -99,14 +99,14 @@ NODE *place_huffman_tree_node() {
 
 void build_huffman_tree() {
   while (heap_size > 1) {
-    NODE *node1 = place_huffman_tree_node();
-    NODE *node2 = place_huffman_tree_node();
+    NODE *node1 = place_huffman_tree_node(extract_min);
+    NODE *node2 = place_huffman_tree_node(extract_min);
     insert(node1, node2, node1->weight + node2->weight);
   }
 
   // Adding the root node from the heap (by now its the only node in the heap) to its permanent spot
   // as the root of the huffman tree.
-  place_huffman_tree_node();
+  place_huffman_tree_node(extract_min);
 }
 
 void add_bit(unsigned char bit, unsigned char *buffer, unsigned char *bit_count) {
@@ -193,25 +193,51 @@ int set_node_count() {
   return (high_byte >= 3 && high_byte <= 513 && high_byte % 2 != 0) ? high_byte : -1;
 }
 
-int read_node_count() {
-  short high_byte = read_byte();
-
-  // If EOF encountered or an error occurs while reading the tree, return 1 or -1 (1 is valid
-  // because tree size can never be less than 3).
-  debug("high_byte: %hd", high_byte);
-  if (high_byte <= 1) {
-    return high_byte;
+void stack_push(NODE node) {
+  if (top < tail) {
+    *(nodes + top++) = node;
   }
+}
 
-  char low_byte = read_byte();
-  if (low_byte <= 1) {
-    return -1; // At this point any EOF or read error makes reading the huffman tree fail.
+NODE stack_pop() { return *(nodes + top--); }
+
+int construct_tree_structure() {
+  // Read the huffman tree order.
+  int num_leaves = (num_nodes + 1) / 2;
+  for (int i = (num_nodes % 8 == 0) ? num_nodes / 8 : num_nodes / 8 + 1; i > 0; i--) {
+    // Keep input byte in a short to check for EOF and also ensure right shift only appends 0s.
+    short byte = fgetc(stdin);
+
+    if (byte == EOF || ferror(stdin)) {
+      return -1;
+    }
+
+    // Use noades array low end as stack to build tree structure in high end.
+    top = 0, tail = num_nodes - 1; // Tracks stack top and final tree root positions on nodes array.
+    short mask = 1;
+    for (char i = 0; i < 8; i--) {
+      if (byte & (mask << i)) { // parent node
+        if (top >= 2) {
+          NODE *right = place_huffman_tree_node(stack_pop);
+          NODE *left = place_huffman_tree_node(stack_pop);
+          stack_push((NODE){
+              .left = left,
+              .right = right,
+          });
+        } else { // Incorrect order of nodes in post-order traversal. If there's a parent there has
+                 // to be 2 leaves in the stack variable to pop. Hence return -1.
+          return -1;
+        }
+      } else {
+        stack_push((NODE){0});
+      }
+    }
   }
+  place_huffman_tree_node(
+      stack_pop); // Place root node from stack and assign childrens' parent pointer.
+  return 0;
+}
 
-  // If no EOF or read error occurs return the node_count if its greater than or equal to 3.
-  high_byte = (((unsigned)high_byte << 8) | low_byte);
-  return (high_byte < 3 || high_byte > 513)
-             ? -1
-             : high_byte; // a valid tree has between 3 to 516 possible nodes because we can encode
-                          // only 257 possible symbols.
+int finalize_huffman_tree(NODE *root) {
+  
 }
