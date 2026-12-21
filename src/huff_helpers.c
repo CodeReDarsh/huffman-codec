@@ -199,7 +199,7 @@ void stack_push(NODE node) {
   }
 }
 
-NODE stack_pop() { return *(nodes + top--); }
+NODE stack_pop() { return *(nodes + --top); }
 
 int construct_tree_structure() {
   // Read the huffman tree order.
