@@ -204,6 +204,8 @@ NODE stack_pop() { return *(nodes + --top); }
 int construct_tree_structure() {
   // Read the huffman tree order.
   int num_leaves = (num_nodes + 1) / 2;
+  top = 0, tail = num_nodes - 1; // Tracks stack top and final tree root positions on nodes array.
+
   for (int i = (num_nodes % 8 == 0) ? num_nodes / 8 : num_nodes / 8 + 1; i > 0; i--) {
     // Keep input byte in a short to check for EOF and also ensure right shift only appends 0s.
     short byte = fgetc(stdin);
@@ -213,7 +215,6 @@ int construct_tree_structure() {
     }
 
     // Use noades array low end as stack to build tree structure in high end.
-    top = 0, tail = num_nodes - 1; // Tracks stack top and final tree root positions on nodes array.
     short mask = 1;
     for (char i = 0; i < 8; i--) {
       if (byte & (mask << i)) { // parent node
