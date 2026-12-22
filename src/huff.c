@@ -140,7 +140,7 @@ int compress_block() {
  * @return 0 if decompression completes without error, -1 if an error occurs.
  */
 int decompress_block() {
-  if (read_huffman_tree() == -1) {
+  if (read_huffman_tree()) {
     return -1;
   }
 
@@ -165,9 +165,9 @@ int decompress_block() {
     }
   }
 
-  // Throw an error if reading from stdin fails or the encoded input is incomplete (meaning we stop
-  // getting encoded bytes before we reach a leaf in the huffman tree.)
-  if (ferror(stdin) || ptr != nodes) {
+  // Throw an error if reading from stdin fails, printing to stdout fails or the encoded input is
+  // incomplete (meaning we stop getting encoded bytes before we reach a leaf in the huffman tree.)
+  if (ferror(stdout) || ferror(stdin) || ptr != nodes) {
     return -1;
   }
   return 0;
