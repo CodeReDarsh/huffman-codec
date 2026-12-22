@@ -238,7 +238,7 @@ int construct_tree_structure() {
 
   // Place root node from stack and assign childrens' parent pointer.
   place_huffman_tree_node(stack_pop);
-  return 0;
+  return (top <= 0) ? 0 : -1;
 }
 
 int finalize_huffman_tree(NODE *root) {
