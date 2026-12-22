@@ -205,6 +205,7 @@ int construct_tree_structure() {
   // Read the huffman tree order.
   int num_leaves = (num_nodes + 1) / 2;
   top = 0, tail = num_nodes - 1; // Tracks stack top and final tree root positions on nodes array.
+  int bits_remaining = num_nodes;
 
   for (int i = (num_nodes % 8 == 0) ? num_nodes / 8 : num_nodes / 8 + 1; i > 0; i--) {
     // Keep input byte in a short to check for EOF and also ensure right shift only appends 0s.
