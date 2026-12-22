@@ -205,13 +205,17 @@ int compress() {
  * @return 0 if decompression completes without error, -1 if an error occurs.
  */
 int decompress() {
-  do {
-    if (decompress_block() == -1) {
+  while (!decompress_block()) {
+    if (fflush(stdout) == EOF) {
       return -1;
     }
-  } while (!feof(stdin));
+  }
 
-  return (fflush(stdout) == EOF) ? -1 : 0;
+  if (!feof(stdin)) {
+    return -1;
+  }
+
+  return 0;
 }
 
 /**
