@@ -11,7 +11,7 @@ Test(validargs_test_suite, validargs_default_compress_test, .timeout = 5){
 	int ret = validargs(argc, argv);
 	int exp_ret = 0;
 	unsigned long opt = global_options;
-	unsigned long flag = 0xffff << 16;
+	unsigned long flag = 0xffffUL << 16;
 	cr_expect_eq(ret, exp_ret, "Invalid return for valid args. Got %d | Expected: %d", ret, exp_ret);  
 	cr_expect_eq(opt & flag, flag, "Incorrect block size set. Got %d | Expected: %d", opt >> 16, flag >> 16);
 
@@ -39,7 +39,7 @@ Test(validargs_test_suite, validargs_compress_test1, .timeout = 5){
 	int ret = validargs(argc, argv0);
 	int exp_ret = 0;
 	unsigned long opt = global_options;
-	unsigned long flag = 65535 << 16;
+	unsigned long flag = 65535UL << 16;
 	cr_expect_eq(ret, exp_ret, "Invalid return for valid args. Got %d | Expected: %d", ret, exp_ret);
 	cr_expect_eq(opt & flag, flag, "Incorrect block size set. Got %d | Expected: %d", opt >> 16, flag >> 16);
 
