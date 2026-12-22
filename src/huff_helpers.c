@@ -217,7 +217,7 @@ int construct_tree_structure() {
 
     // Use noades array low end as stack to build tree structure in high end.
     short mask = 1;
-    for (char i = 0; i < 8 && num_nodes--; i++) {
+    for (char i = 7; i >= 0 && bits_remaining--; i--) {
       if (byte & (mask << i)) { // parent node
         if (top >= 2) {
           NODE *right = place_huffman_tree_node(stack_pop);
