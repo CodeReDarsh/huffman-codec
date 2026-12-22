@@ -80,8 +80,6 @@ int read_huffman_tree() {
     return -1;
   }
 
-  reset_node_for_symbol();
-
   // Traverse tree and assign leaf node symbols and pointers. Also check if END symbol was encoded.
   if (finalize_huffman_tree(nodes) && *(node_for_symbol + 256)) {
     return -1;
@@ -147,9 +145,9 @@ int decompress_block() {
   int byte;
   NODE *ptr = nodes;
   unsigned char mask = 1u;
-  while ((byte = fgetc(stdin)) && byte != EOF) {
+  while ((byte = fgetc(stdin)) != EOF) {
     for (char i = 7; i >= 0; i--) {
-      if (byte & mask << i) { // If 1 go right.
+      if (((unsigned char)byte) & (mask << i)) { // If 1 go right.
         ptr = ptr->right;
       } else { // Else go left.
         ptr = ptr->left;
@@ -157,7 +155,9 @@ int decompress_block() {
 
       // Check if you're at a leaf and print its symbol to stdout.
       if (!ptr->left || !ptr->right) {
-        if (fputc(ptr->symbol, stdout) == EOF || ferror(stdout)) {
+        if (ptr->symbol == 256) {
+          return 0;
+        } else if (fputc(ptr->symbol, stdout) == EOF) {
           return -1;
         }
         ptr = nodes;
@@ -167,7 +167,7 @@ int decompress_block() {
 
   // Throw an error if reading from stdin fails, printing to stdout fails or the encoded input is
   // incomplete (meaning we stop getting encoded bytes before we reach a leaf in the huffman tree.)
-  if (ferror(stdout) || ferror(stdin) || ptr != nodes) {
+  if (ferror(stdin) || ptr != nodes) {
     return -1;
   }
   return 0;
