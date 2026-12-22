@@ -140,7 +140,9 @@ int compress_block() {
  * @return 0 if decompression completes without error, -1 if an error occurs.
  */
 int decompress_block() {
-  read_huffman_tree();
+  if (read_huffman_tree() == -1) {
+    return -1;
+  }
 
   int byte;
   NODE *ptr = nodes;
