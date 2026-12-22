@@ -82,8 +82,8 @@ int read_huffman_tree() {
 
   reset_node_for_symbol();
 
-  // Traverse tree and assign leaf node symbols and pointers.
-  if (finalize_huffman_tree(nodes)) {
+  // Traverse tree and assign leaf node symbols and pointers. Also check if END symbol was encoded.
+  if (finalize_huffman_tree(nodes) && *(node_for_symbol + 256)) {
     return -1;
   }
 
@@ -140,10 +140,35 @@ int compress_block() {
  * @return 0 if decompression completes without error, -1 if an error occurs.
  */
 int decompress_block() {
-  // To be implemented.
-  // abort();
   read_huffman_tree();
-  return -1;
+
+  int byte;
+  NODE *ptr = nodes;
+  unsigned char mask = 1u;
+  while ((byte = fgetc(stdin)) && byte != EOF) {
+    for (char i = 7; i >= 0; i--) {
+      if (byte & mask << i) { // If 1 go right.
+        ptr = ptr->right;
+      } else { // Else go left.
+        ptr = ptr->left;
+      }
+
+      // Check if you're at a leaf and print its symbol to stdout.
+      if (!ptr->left || !ptr->right) {
+        if (fputc(ptr->symbol, stdout) == EOF || ferror(stdout)) {
+          return -1;
+        }
+        ptr = nodes;
+      }
+    }
+  }
+
+  // Throw an error if reading from stdin fails or the encoded input is incomplete (meaning we stop
+  // getting encoded bytes before we reach a leaf in the huffman tree.)
+  if (ferror(stdin) || ptr != nodes) {
+    return -1;
+  }
+  return 0;
 }
 
 /**
@@ -178,10 +203,13 @@ int compress() {
  * @return 0 if decompression completes without error, -1 if an error occurs.
  */
 int decompress() {
-  // To be implemented.
-  // abort();
-  decompress_block();
-  return -1;
+  do {
+    if (decompress_block() == -1) {
+      return -1;
+    }
+  } while (!feof(stdin));
+
+  return (fflush(stdout) == EOF) ? -1 : 0;
 }
 
 /**
