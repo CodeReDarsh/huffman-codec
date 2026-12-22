@@ -38,11 +38,23 @@ NODE extract_min() {
   return min;
 }
 
+void sift_up(unsigned int i) {
+  while (i > 0) {
+    unsigned int parent = (i - 1) / 2;
+
+    if ((nodes + parent)->weight <= (nodes + i)->weight)
+      break;
+
+    swap_nodes(nodes + parent, nodes + i);
+    i = parent;
+  }
+}
+
 void insert(NODE *left, NODE *right, int weight) {
   *(nodes + heap_size) = (NODE){
       .left = left,
       .right = right,
       .weight = weight,
   };
-  min_heapify(++heap_size - 1);
+  sift_up(++heap_size - 1);
 }
