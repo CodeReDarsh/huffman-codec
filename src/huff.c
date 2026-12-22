@@ -80,6 +80,8 @@ int read_huffman_tree() {
     return -1;
   }
 
+  reset_node_for_symbol();
+
   // Traverse tree and assign leaf node symbols and pointers.
   if (finalize_huffman_tree(nodes)) {
     return -1;

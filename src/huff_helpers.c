@@ -234,11 +234,32 @@ int construct_tree_structure() {
       }
     }
   }
-  place_huffman_tree_node(
-      stack_pop); // Place root node from stack and assign childrens' parent pointer.
+
+  // Place root node from stack and assign childrens' parent pointer.
+  place_huffman_tree_node(stack_pop);
   return 0;
 }
 
 int finalize_huffman_tree(NODE *root) {
-  
+  if (!root->left && !root->right) {
+    short symbol = fgetc(stdin);
+    if (symbol == EOF) {
+      return -1;
+    } else if (symbol == 0xff) {
+      short next_byte = fgetc(stdin);
+      if (next_byte == EOF) {
+        return -1;
+      } else if (next_byte == 0) {
+        symbol = 256;
+      }
+    }
+    root->symbol = symbol;
+    *(node_for_symbol + symbol) = root;
+    return 0;
+  }
+
+  if (finalize_huffman_tree(root->left) == -1 || finalize_huffman_tree(root->right) == -1) {
+    return -1;
+  }
+  return 0;
 }
