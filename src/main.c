@@ -18,11 +18,18 @@
 
 int main(int argc, char **argv) {
   int ret;
-  if (validargs(argc, argv))
+  if (validargs(argc, argv)) {
     USAGE(*argv, EXIT_FAILURE);
-  if (global_options & 1)
+  }
+
+  if (global_options & 1) {
     USAGE(*argv, EXIT_SUCCESS);
-  return EXIT_SUCCESS;
+  } else if (global_options & 2) {
+    ret = compress();
+  } else if (global_options & 4) {
+    ret = decompress();
+  }
+  return (ret) ? EXIT_FAILURE : EXIT_SUCCESS;
 }
 
 /*
