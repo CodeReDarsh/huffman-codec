@@ -23,9 +23,6 @@ int main(int argc, char **argv) {
   debug("Options: 0x%x", global_options);
   if (global_options & 1)
     USAGE(*argv, EXIT_SUCCESS);
-
-  decompress_block();
-
   return EXIT_SUCCESS;
 }
 
