@@ -242,8 +242,6 @@ int construct_tree_structure() {
 }
 
 int finalize_huffman_tree(NODE *root) {
-  reset_node_for_symbol();
-
   if (!root->left && !root->right) {
     short symbol = fgetc(stdin);
     if (symbol == EOF) {

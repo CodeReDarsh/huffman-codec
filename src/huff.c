@@ -80,8 +80,10 @@ int read_huffman_tree() {
     return -1;
   }
 
+  reset_node_for_symbol();
+
   // Traverse tree and assign leaf node symbols and pointers. Also check if END symbol was encoded.
-  if (finalize_huffman_tree(nodes) && !*(node_for_symbol + 256)) {
+  if (finalize_huffman_tree(nodes) || !*(node_for_symbol + 256)) {
     return -1;
   }
 
@@ -132,14 +134,17 @@ int compress_block() {
  * @details This function reads one block of compressed data from the standard
  * input, it decompresses the block, and it outputs the uncompressed data to
  * the standard output.  The input data blocks are assumed to be in the format
- * produced by compress().  If EOF is encountered before a complete block has
- * been read, it is an error.
+ * produced by compress(). A clean EOF before the first byte of a new block
+ * signals normal end of input. EOF within a header or payload is an error.
  *
- * @return 0 if decompression completes without error, -1 if an error occurs.
+ * @return 0 if a complete block is decoded (END symbol reached),
+ * 1 if clean EOF is encountered before the first byte of a new block,
+ * or -1 on malformed or truncated input or an I/O error.
  */
 int decompress_block() {
-  if (read_huffman_tree()) {
-    return -1;
+  int ret = read_huffman_tree();
+  if (ret != 0) {
+    return ret;
   }
 
   int byte;
@@ -201,17 +206,14 @@ int compress() {
  * @return 0 if decompression completes without error, -1 if an error occurs.
  */
 int decompress() {
-  while (!decompress_block()) {
+  int ret;
+  while ((ret = decompress_block()) == 0) {
     if (fflush(stdout) == EOF) {
       return -1;
     }
   }
 
-  if (!feof(stdin)) {
-    return -1;
-  }
-
-  return 0;
+  return (ret == 1 && fflush(stdout) != EOF) ? 0 : -1;
 }
 
 /**
