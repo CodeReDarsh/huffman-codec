@@ -81,7 +81,7 @@ int read_huffman_tree() {
   }
 
   // Traverse tree and assign leaf node symbols and pointers. Also check if END symbol was encoded.
-  if (finalize_huffman_tree(nodes) && *(node_for_symbol + 256)) {
+  if (finalize_huffman_tree(nodes) && !*(node_for_symbol + 256)) {
     return -1;
   }
 
@@ -165,12 +165,8 @@ int decompress_block() {
     }
   }
 
-  // Throw an error if reading from stdin fails, printing to stdout fails or the encoded input is
-  // incomplete (meaning we stop getting encoded bytes before we reach a leaf in the huffman tree.)
-  if (ferror(stdin) || ptr != nodes) {
-    return -1;
-  }
-  return 0;
+  // Return -1 for any reason the loop ends before returning.
+  return -1;
 }
 
 /**
