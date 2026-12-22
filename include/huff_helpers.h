@@ -13,11 +13,14 @@ void create_leaf(unsigned short byte);
 int buffer_and_build_histogram();
 void build_huffman_tree();
 NODE *place_huffman_tree_node(NODE (*callback)(void));
-void encode_tree_postorder(NODE *root, unsigned char *buffer, unsigned char *bit_count);
+void encode_tree_postorder(NODE *root, unsigned char *buffer,
+                           unsigned char *bit_count);
 void encode_leaves_postorder(NODE *root);
-void add_bit(unsigned char bit, unsigned char *buffer, unsigned char *bit_count);
+void add_bit(unsigned char bit, unsigned char *buffer,
+             unsigned char *bit_count);
 void encode_payload(int byte_count);
-void write_huffman_code(short symbol, unsigned char *buffer, unsigned char *bit_count);
+void write_huffman_code(short symbol, unsigned char *buffer,
+                        unsigned char *bit_count);
 NODE stack_pop();
 void stack_push(NODE node);
 int set_node_count();

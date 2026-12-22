@@ -104,12 +104,13 @@ void build_huffman_tree() {
     insert(node1, node2, node1->weight + node2->weight);
   }
 
-  // Adding the root node from the heap (by now its the only node in the heap) to its permanent spot
-  // as the root of the huffman tree.
+  // Adding the root node from the heap (by now its the only node in the heap)
+  // to its permanent spot as the root of the huffman tree.
   place_huffman_tree_node(extract_min);
 }
 
-void add_bit(unsigned char bit, unsigned char *buffer, unsigned char *bit_count) {
+void add_bit(unsigned char bit, unsigned char *buffer,
+             unsigned char *bit_count) {
   *(buffer) = (*buffer << 1) | bit;
   if (++(*bit_count) == 8) {
     fputc(*buffer, stdout);
@@ -117,7 +118,8 @@ void add_bit(unsigned char bit, unsigned char *buffer, unsigned char *bit_count)
   }
 }
 
-void encode_tree_postorder(NODE *root, unsigned char *buffer, unsigned char *bit_count) {
+void encode_tree_postorder(NODE *root, unsigned char *buffer,
+                           unsigned char *bit_count) {
   if (root->left == NULL && root->right == NULL) {
     add_bit(0, buffer, bit_count);
     return;
@@ -139,7 +141,8 @@ void encode_leaves_postorder(NODE *root) {
   encode_leaves_postorder(root->right);
 }
 
-void write_huffman_code(short symbol, unsigned char *buffer, unsigned char *bit_count) {
+void write_huffman_code(short symbol, unsigned char *buffer,
+                        unsigned char *bit_count) {
   NODE *node = *(node_for_symbol + symbol);
 
   // Set weights of internal nodes with bits of huffman code for symbol.
@@ -190,7 +193,8 @@ int set_node_count() {
     return -1;
   }
   high_byte = (high_byte << 8) | low_byte;
-  return (high_byte >= 3 && high_byte <= 513 && high_byte % 2 != 0) ? high_byte : -1;
+  return (high_byte >= 3 && high_byte <= 513 && high_byte % 2 != 0) ? high_byte
+                                                                    : -1;
 }
 
 void stack_push(NODE node) {
@@ -204,11 +208,15 @@ NODE stack_pop() { return *(nodes + --top); }
 int construct_tree_structure() {
   // Read the huffman tree order.
   int num_leaves = (num_nodes + 1) / 2;
-  top = 0, tail = num_nodes - 1; // Tracks stack top and final tree root positions on nodes array.
+  top = 0,
+  tail = num_nodes -
+         1; // Tracks stack top and final tree root positions on nodes array.
   int bits_remaining = num_nodes;
 
-  for (int i = (num_nodes % 8 == 0) ? num_nodes / 8 : num_nodes / 8 + 1; i > 0; i--) {
-    // Keep input byte in a short to check for EOF and also ensure right shift only appends 0s.
+  for (int i = (num_nodes % 8 == 0) ? num_nodes / 8 : num_nodes / 8 + 1; i > 0;
+       i--) {
+    // Keep input byte in a short to check for EOF and also ensure right shift
+    // only appends 0s.
     short byte = fgetc(stdin);
 
     if (byte == EOF || ferror(stdin)) {
@@ -226,8 +234,9 @@ int construct_tree_structure() {
               .left = left,
               .right = right,
           });
-        } else { // Incorrect order of nodes in post-order traversal. If there's a parent there has
-                 // to be 2 leaves in the stack variable to pop. Hence return -1.
+        } else { // Incorrect order of nodes in post-order traversal. If there's
+                 // a parent there has to be 2 leaves in the stack variable to
+                 // pop. Hence return -1.
           return -1;
         }
       } else {
@@ -259,7 +268,8 @@ int finalize_huffman_tree(NODE *root) {
     return 0;
   }
 
-  if (finalize_huffman_tree(root->left) == -1 || finalize_huffman_tree(root->right) == -1) {
+  if (finalize_huffman_tree(root->left) == -1 ||
+      finalize_huffman_tree(root->right) == -1) {
     return -1;
   }
   return 0;

@@ -9,7 +9,8 @@ void min_heapify(unsigned int i) {
   if (left < heap_size && (nodes + left)->weight < (nodes + smallest)->weight) {
     smallest = left;
   }
-  if (right < heap_size && (nodes + right)->weight < (nodes + smallest)->weight) {
+  if (right < heap_size &&
+      (nodes + right)->weight < (nodes + smallest)->weight) {
     smallest = right;
   }
   if (smallest != i) {

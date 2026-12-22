@@ -33,5 +33,6 @@ int main(int argc, char **argv) {
 }
 
 /*
- * Self reminder: All non-main functions should be in another file not named main.c
+ * Self reminder: All non-main functions should be in another file not named
+ * main.c
  */

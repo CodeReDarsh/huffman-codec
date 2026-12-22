@@ -70,7 +70,8 @@ void emit_huffman_tree() {
  */
 int read_huffman_tree() {
   // Read the number of nodes in the tree.
-  num_nodes = set_node_count(); // Returns -1 if num_nodes < 3 or the appropriate error code.
+  num_nodes = set_node_count(); // Returns -1 if num_nodes < 3 or the
+                                // appropriate error code.
   if (num_nodes <= 1) {
     return num_nodes;
   }
@@ -82,7 +83,8 @@ int read_huffman_tree() {
 
   reset_node_for_symbol();
 
-  // Traverse tree and assign leaf node symbols and pointers. Also check if END symbol was encoded.
+  // Traverse tree and assign leaf node symbols and pointers. Also check if END
+  // symbol was encoded.
   if (finalize_huffman_tree(nodes) || !*(node_for_symbol + 256)) {
     return -1;
   }
@@ -96,8 +98,8 @@ int read_huffman_tree() {
  * @details This function reads raw binary data bytes from the standard input
  * until the specified block size has been read or until EOF is reached.
  * It then applies a data compression algorithm to the block and outputs the
- * compressed block to the standard output. The block size parameter is obtained from the
- * global_options variable.
+ * compressed block to the standard output. The block size parameter is obtained
+ * from the global_options variable.
  *
  * @return 0 if compression completes without error, -1 if an error occurs.
  */
@@ -107,8 +109,8 @@ int compress_block() {
   // Write bytes into temporary buffer and build histogram.
   int byte_count = buffer_and_build_histogram();
 
-  // Return -1 if building the histogram failed or 0 without encoding anything if it was an empty
-  // block.
+  // Return -1 if building the histogram failed or 0 without encoding anything
+  // if it was an empty block.
   if (byte_count < 1) {
     return byte_count;
   }
@@ -117,7 +119,8 @@ int compress_block() {
   heap_size = num_nodes; // Number of leaves/nodes in the heap
   build_min_heap();
 
-  // num_nodes now holds the actual number of nodes the huffman tree should have.
+  // num_nodes now holds the actual number of nodes the huffman tree should
+  // have.
   num_nodes = 2 * num_nodes - 1;
   tail = num_nodes - 1;
 
@@ -243,7 +246,8 @@ int validargs(int argc, char **argv) {
     } else if (my_strcmp(*(argv + 1), "-c")) {
       global_options |= 0xffff0002u;
     }
-  } else if (argc == 4 && (my_strcmp(*(argv + 1), "-c")) && my_strcmp(*(argv + 2), "-b")) {
+  } else if (argc == 4 && (my_strcmp(*(argv + 1), "-c")) &&
+             my_strcmp(*(argv + 2), "-b")) {
     int blocksize = parse_blocksize(*(argv + 3));
     if (blocksize != -1) {
       global_options |= (((unsigned)blocksize << 16) | 0x2u);
